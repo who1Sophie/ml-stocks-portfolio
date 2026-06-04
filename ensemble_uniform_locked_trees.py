@@ -1,0 +1,147 @@
+"""
+Trees-only locked recipe for ``baseline_ensemble_uniform.py`` (XGB + LightGBM, no MLP).
+
+Same Method-1 z-score blend and hyperparameters as ``ensemble_uniform_locked.py``,
+but ``--models xgb,lgb`` only — sklearn is never loaded.
+
+Run::
+
+    python ensemble_uniform_locked_trees.py
+
+Override::
+
+    python ensemble_uniform_locked_trees.py --as-of 20260430 --out submissions/mine.csv
+
+``features_presets``: ``python --feature-preset NAME ensemble_uniform_locked_trees.py``
+"""
+from __future__ import annotations
+
+import sys
+from pathlib import Path
+
+# ---------------------------------------------------------------------------
+MODELS = "xgb,lgb"
+OUT_PATH = "submission_ensemble_uniform_trees.csv"
+TOP_K = 50
+CV_FOLDS = 8
+AS_OF: str | None = None
+
+XGB_FEATURES = "features_1_nicholai"
+LGB_FEATURES = "features_1_nicholai"
+
+# ---------------------------------------------------------------------------
+XGB_N_ESTIMATORS = 800
+XGB_MAX_DEPTH = 4
+XGB_LEARNING_RATE = 0.08
+XGB_SUBSAMPLE = 0.6
+XGB_COLSAMPLE_BYTREE = 0.8
+XGB_MIN_CHILD_WEIGHT = 20.0
+XGB_REG_LAMBDA = 1.0
+XGB_REG_ALPHA = 0.0
+XGB_GAMMA = 0.0
+XGB_EARLY_STOPPING_ROUNDS = 30
+XGB_RANDOM_STATE: int | None = None
+
+# ---------------------------------------------------------------------------
+LGB_BOOSTING_TYPE = "gbdt"
+LGB_N_ESTIMATORS = 300
+LGB_MAX_DEPTH = 5
+LGB_NUM_LEAVES = 31
+LGB_LEARNING_RATE = 0.05
+LGB_SUBSAMPLE = 0.8
+LGB_SUBSAMPLE_FREQ = 1
+LGB_COLSAMPLE_BYTREE = 0.8
+LGB_MIN_CHILD_SAMPLES = 40
+LGB_MIN_SPLIT_GAIN = 0.0
+LGB_REG_LAMBDA = 1.0
+LGB_REG_ALPHA = 0.0
+LGB_MAX_BIN: int | None = None
+LGB_EARLY_STOPPING_ROUNDS = 30
+LGB_RANDOM_STATE: int | None = None
+
+
+def _opt_int_kv(flag: str, value: int | None) -> list[str]:
+    if value is None:
+        return []
+    return [flag, str(value)]
+
+
+def locked_argv() -> list[str]:
+    argv: list[str] = [
+        "--models",
+        MODELS,
+        "--out",
+        OUT_PATH,
+        "--top-k",
+        str(TOP_K),
+        "--cv-folds",
+        str(CV_FOLDS),
+        "--xgb-features",
+        XGB_FEATURES,
+        "--lgb-features",
+        LGB_FEATURES,
+        "--xgb-n-estimators",
+        str(XGB_N_ESTIMATORS),
+        "--xgb-max-depth",
+        str(XGB_MAX_DEPTH),
+        "--xgb-learning-rate",
+        str(XGB_LEARNING_RATE),
+        "--xgb-subsample",
+        str(XGB_SUBSAMPLE),
+        "--xgb-colsample-bytree",
+        str(XGB_COLSAMPLE_BYTREE),
+        "--xgb-min-child-weight",
+        str(XGB_MIN_CHILD_WEIGHT),
+        "--xgb-reg-lambda",
+        str(XGB_REG_LAMBDA),
+        "--xgb-reg-alpha",
+        str(XGB_REG_ALPHA),
+        "--xgb-gamma",
+        str(XGB_GAMMA),
+        "--xgb-early-stopping-rounds",
+        str(XGB_EARLY_STOPPING_ROUNDS),
+        "--lgb-boosting-type",
+        LGB_BOOSTING_TYPE,
+        "--lgb-n-estimators",
+        str(LGB_N_ESTIMATORS),
+        "--lgb-max-depth",
+        str(LGB_MAX_DEPTH),
+        "--lgb-num-leaves",
+        str(LGB_NUM_LEAVES),
+        "--lgb-learning-rate",
+        str(LGB_LEARNING_RATE),
+        "--lgb-subsample",
+        str(LGB_SUBSAMPLE),
+        "--lgb-subsample-freq",
+        str(LGB_SUBSAMPLE_FREQ),
+        "--lgb-colsample-bytree",
+        str(LGB_COLSAMPLE_BYTREE),
+        "--lgb-min-child-samples",
+        str(LGB_MIN_CHILD_SAMPLES),
+        "--lgb-min-split-gain",
+        str(LGB_MIN_SPLIT_GAIN),
+        "--lgb-reg-lambda",
+        str(LGB_REG_LAMBDA),
+        "--lgb-reg-alpha",
+        str(LGB_REG_ALPHA),
+        "--lgb-early-stopping-rounds",
+        str(LGB_EARLY_STOPPING_ROUNDS),
+    ]
+    argv.extend(_opt_int_kv("--xgb-random-state", XGB_RANDOM_STATE))
+    argv.extend(_opt_int_kv("--lgb-random-state", LGB_RANDOM_STATE))
+    argv.extend(_opt_int_kv("--lgb-max-bin", LGB_MAX_BIN))
+    if AS_OF is not None:
+        argv.extend(["--as-of", AS_OF])
+    return argv
+
+
+if __name__ == "__main__":
+    _root = Path(__file__).resolve().parent
+    if str(_root) not in sys.path:
+        sys.path.insert(0, str(_root))
+
+    from baseline_ensemble_uniform import build_parser, run_ensemble
+
+    parser = build_parser()
+    args = parser.parse_args(locked_argv() + sys.argv[1:])
+    run_ensemble(args, parser)

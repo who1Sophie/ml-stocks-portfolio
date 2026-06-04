@@ -15,11 +15,19 @@ import pandas as pd
 
 # columns used downstream by the baseline
 FEATURE_COLUMNS = [
+    # --- Original Features ---
     "ret_1d", "ret_5d", "ret_10d", "ret_20d", "ret_60d",
     "vol_20d", "volume_z_20d", "turnover_ma_20d",
     "close_over_ma20", "close_over_ma60", "rsi_14",
     "ret_5d_rank", "ret_20d_rank", "vol_20d_rank",
+    
+    # --- New Short-Term Features ---
+    "ret_2d", "ret_3d",
+    "dist_from_ma5", "dist_from_ma10",
+    "macd_10_20", 
+    "vol_spike_ratio", "price_vol_sync"
 ]
+
 TARGET_COLUMN = "target_5d"
 FORWARD_HORIZON = 5
 
@@ -28,7 +36,11 @@ def _per_stock_features(df: pd.DataFrame) -> pd.DataFrame:
     """Features that only depend on a single stock's time series."""
     df = df.sort_values("date").copy()
     close = df["close"]
+    vol = df["volume"].astype(float)
 
+    # ---------------------------------------------------------
+    # ORIGINAL STARTER FEATURES
+    # ---------------------------------------------------------
     df["ret_1d"] = close.pct_change(1)
     df["ret_5d"] = close.pct_change(5)
     df["ret_10d"] = close.pct_change(10)
@@ -37,7 +49,6 @@ def _per_stock_features(df: pd.DataFrame) -> pd.DataFrame:
 
     df["vol_20d"] = df["ret_1d"].rolling(20).std()
 
-    vol = df["volume"].astype(float)
     vol_mean = vol.rolling(20).mean()
     vol_std = vol.rolling(20).std().replace(0, np.nan)
     df["volume_z_20d"] = (vol - vol_mean) / vol_std
@@ -50,12 +61,40 @@ def _per_stock_features(df: pd.DataFrame) -> pd.DataFrame:
     df["close_over_ma20"] = close / close.rolling(20).mean() - 1.0
     df["close_over_ma60"] = close / close.rolling(60).mean() - 1.0
 
+    # Original RSI-14
     delta = close.diff()
     up = delta.clip(lower=0).rolling(14).mean()
     down = (-delta.clip(upper=0)).rolling(14).mean().replace(0, np.nan)
     rs = up / down
     df["rsi_14"] = 100 - 100 / (1 + rs)
 
+    # ---------------------------------------------------------
+    # NEW SHORT-TERM FEATURES
+    # ---------------------------------------------------------
+    
+    # 1. Mean Reversion Features
+    df["ret_2d"] = close.pct_change(2)
+    df["ret_3d"] = close.pct_change(3)
+    
+    df["dist_from_ma5"] = (close / close.rolling(5).mean()) - 1.0
+    df["dist_from_ma10"] = (close / close.rolling(10).mean()) - 1.0
+    
+    # 2. Momentum Features
+    ema_10 = close.ewm(span=10, adjust=False).mean()
+    ema_20 = close.ewm(span=20, adjust=False).mean()
+    df["macd_10_20"] = ema_10 - ema_20
+    
+    # 3. Volume & Liquidity Features
+    vol_ma_5 = vol.rolling(5).mean()
+    df["vol_spike_ratio"] = vol / (vol_ma_5 + 1e-9)
+    
+    price_up = (df["ret_1d"] > 0).astype(int)
+    vol_up = (vol.pct_change(1) > 0).astype(int)
+    df["price_vol_sync"] = price_up * vol_up
+
+    # ---------------------------------------------------------
+    # TARGET DEFINITION (DO NOT CHANGE)
+    # ---------------------------------------------------------
     df[TARGET_COLUMN] = close.shift(-FORWARD_HORIZON) / close - 1.0
     return df
 
@@ -69,13 +108,21 @@ def _cross_sectional_ranks(panel: pd.DataFrame) -> pd.DataFrame:
     return panel
 
 
-def build_features(prices: pd.DataFrame) -> pd.DataFrame:
+def build_features(
+    prices: pd.DataFrame,
+    index: pd.DataFrame | None = None,
+) -> pd.DataFrame:
     """Build a (date, stock_code) panel of features + target.
 
     Parameters
     ----------
-    prices : DataFrame with columns [date, stock_code, open, close, high, low,
-             volume, amount, turnover?]
+    prices : DataFrame
+        Columns must include ``date``, ``stock_code``, ``close``, ``volume``;
+        optional ``turnover``.
+    index : DataFrame, optional
+        Benchmark bars (e.g. ``data/index.parquet``). Accepted for API
+        compatibility with ``baseline_mlp.py`` / ``baseline_xgboost.py``; this
+        module does not use index data yet, so the argument is ignored.
 
     Returns
     -------
@@ -90,11 +137,18 @@ def build_features(prices: pd.DataFrame) -> pd.DataFrame:
 
     prices = prices.copy()
     prices["date"] = pd.to_datetime(prices["date"])
-    panel = (
-        prices.groupby("stock_code", group_keys=False)
-        .apply(_per_stock_features)
-        .reset_index(drop=True)
-    )
+    # include_groups=False needs pandas>=2.2; keeps a single stock_code column after reset_index.
+    gb = prices.groupby("stock_code", group_keys=True)
+    try:
+        panel = gb.apply(_per_stock_features, include_groups=False)
+    except TypeError:  # pandas<2.2
+        panel = gb.apply(_per_stock_features)
+        if "stock_code" in panel.columns:
+            panel = panel.reset_index(drop=True)
+        else:
+            panel = panel.reset_index(level=0).reset_index(drop=True)
+    else:
+        panel = panel.reset_index(level=0).reset_index(drop=True)
     panel = _cross_sectional_ranks(panel)
     return panel
 

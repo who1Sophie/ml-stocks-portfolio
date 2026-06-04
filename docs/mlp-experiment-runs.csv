@@ -1,0 +1,45 @@
+seed,model,hidden,alphas,learning_rate_init,max_iter,batch_size,early_stopping,tol,max_train_days,refit_full,scaler,verbose,best_alpha,val_days,embargo_days,forward_horizon,top_k,as_of_YYYYMMDD,score_excess_pct,results
+,mlp,"128,64","1e-5,3e-5,1e-4,3e-4,1e-3",0.001,200,16384,0,0.0001,504,1,standard,0,,10,5,5,50,latest,,
+,mlp,"128,64","1e-5,3e-5,1e-4,3e-4,1e-3",0.001,200,16384,0,0.0001,504,1,standard,0,1e-05,10,5,5,50,20260421,"Window: 2026-04-22 to 2026-04-27  (3 trading days) portfolio return : +2.041%, benchmark return : -0.271%, excess return    : +2.312%",as-of 2026-04-21; label_cutoff 2026-04-14; tune/full train 115874 rows (2025-04-07..2026-03-23); val 4982 rows from 2026-03-31; best_alpha=1e-5 val_rank_IC=0.0239; alpha sweep all candidates n_iter_=28
+,mlp,64,"1e-5,3e-5,1e-4,3e-4,1e-3",0.001,200,16384,0,0.0001,504,1,standard,0,1e-05,10,5,5,50,20260421,"Window: 2026-04-22 to 2026-04-27  (3 trading days) portfolio return : +2.041%, benchmark return : -0.271%, excess return    : +2.312%","184931>> Best hidden=(64)  alpha=1e-05  val_rank_IC=0.0635
+>> Using best sweep model (tuning already used full train window)
+>> Final MLP: hidden=(64)  alpha=1e-05  n_iter_=58
+   loss_curve len=58  final_loss=0.00364064"
+,feature-engineered-mlp,"256,128","1e-5,3e-5,1e-4,3e-4,1e-3",0.001,200,16384,0,0.0001,504,1,standard,0,3e-4,10,5,5,50,20260421,"Window: 2026-04-22 to 2026-04-27  (3 trading days), portfolio return : +2.041%, benchmark return : -0.271%, excess return    : +2.312%","label_cutoff 2026-04-14; tune/full train 115874 rows (2025-04-07..2026-03-23); val 4982 rows from 2026-03-31; sweep 3 hidden x 5 alpha (mean val rank IC); >> Best hidden=(256,128)  alpha=0.0003  val_rank_IC=0.0651
+>> Using best sweep model (tuning already used full train window)
+>> Final MLP: hidden=(256,128)  alpha=0.0003  n_iter_=30
+   loss_curve len=30  final_loss=0.0019869"
+,features1(python run_mlp_roll_score.py),"128,64",,,,,,,,,,,,,,,,20260401,"window:0401-0409. pr=2.259, br=3.693, er=-1.434","ic=0.0087, Best hidden=(128,64), alpha=1e-05, n_iter_=33, loss_curve len=33, final_loss=0.00236065",
+,,"128,64",,,,,,,,,,,3e-05,,,,,20260408,"window:0408-0416, pr=11.392, br=8.043, er=3.348","ic=0.0028, loss_curve len=33, final_loss=0.00238223"
+,,"128,64",,,,,,,,,,,0.0001,,,,,20260415,"window:0415-0423, pr=3.022, br=2.555, er=0.468","ic=0.0277, final_loss=0.00240412"
+,,"128,64",,,,,,,,,,,0.001,,,,,20260422,"window:0422-0430, pr=2.042, br=0.957, er=1.083 (accumulative: 3.4518)","ic=0.0312, final_loss=0.0023552"
+,orig features(python run_mlp_roll_score.py),"128,64",,,,,,,,,,,,,,,,,"5.2254, 3.6930, 1.5324",ic=-0.0157
+,,,,,,,,,,,,,,,,,,,"9.2483, 8.0434, 1.2050",ic=0.0295
+,,,,,,,,,,,,,,,,,,,"3.2156, 2.5547, 0.6609",ic=0.0213
+,,,,,,,,,,,,,,,,,,,"0.9979, 0.9574, 0.0405 (accumulative: 3.4388)",ic=0.0297
+,05011552-ori feature mlp 0430 (tuned to the best),,,0.001,100,,,,,,,,0.001,,,,,20260430,---,"ic=0.0766, final_loss=0.00191789"
+,features2,"128,64",,0.001,200,,,,,,,,0.0001,,,,,20260401,"3.4649, 3.6930, -0.2281",ic=-0.0036
+,,,,,,,,,,,,,3e-05,,,,,,"5.2744, 8.0434, -2.7689",ic=0.0434
+,,,,,,,,,,,,,0.001,,,,,,"4.3349, 2.5547, 1.7802",ic=0.0117
+,,,,,,,,,,,,,0.0003,,,,,,"1.5189, 0.9574, 0.5615 (accumulative: ",ic=-0.0055
+,05020923-feature 2 0430 (tuned to the best),"128,64",,0.001,,,,,,,,,0.0001,,,,,20260430,---,ic=0.0281
+,05030959-feature 1 0430 (tuned to the best),64,,0.003,100,,,,,,,,0.001,,,,,20260430,---,"ic=0.0640, final_loss=0.00306449"
+,05041526-feature 1 0430 folds=8,"128,64",,0.003,100,,,,,,,,0.0003,,,,,20260430,,"mean_CV_rank_IC=0.0092  std_across_folds=0.0229, per_fold_rank_IC=[0.0245, 0.0093, -0.0216, 0.0249, 0.0418, 0.0251, -0.0039, -0.0266], loss_curve len=30  final_loss=0.00202363"
+,feature 1 self tests,,,,,,,,,,,,,,,,,,"mean=+0.5762  std=1.1861  min=-1.1387  max=+3.7961, % windows with excess > 0: 70.0% (14 / 20)"
+,2026-05-04 feature 1 run_mlp_roll_score roll-end-latest,"128,64",3e-4,0.003,100,,,,504,1,standard,0,,10,5,5,50,20251010-20260428,"mean_excess_pp=0.5762; std=1.1861; min=-1.1387; max=3.7961; pct_pos=70% (14/20); port_mean_pp=0.3676; bench_mean_pp=-0.2086","python run_mlp_roll_score.py --alphas 3e-4 --learning-rate-init 3e-3 --max-iter 100 --hidden 128,64 --roll-end-latest | features_1 default | n_windows=20 window_trading_days=3 window_step=7 | --no-hparam-sweep per window | first 20251010-20251014 last 20260428-20260430 | docs/experiment-runs.csv row 2026-05-04 | outputs: submissions/mlp_roll/roll_summary.csv submissions/mlp_roll/roll_aggregate.csv"
+,mlp(features_1_nicholai),"128,64",3e-4,0.003,100,16384,0,0.0001,504,1,standard,0,0.0003,10,5,5,50,20260430,"mean=+0.5762  std=1.1861  min=-1.1387  max=+3.7961, % windows with excess > 0: 70.0% (14 / 20)",">> === SELECTED HYPERPARAMETERS (highest mean CV rank IC; tie-break: lower std) ===
+    hidden_layer_sizes=(128,64)  alpha=0.0003  learning_rate_init=0.003  max_iter=100
+    mean_CV_rank_IC=0.0092  std_across_folds=0.0229  n_folds=8
+    per_fold_rank_IC=[0.0245, 0.0093, -0.0216, 0.0249, 0.0418, 0.0251, -0.0039, -0.0266]
+>> Using best sweep model (tuning already used full train window)
+>> Final MLP: hidden=(128,64)  alpha=0.0003  lr=0.003  max_iter=100  n_iter_=30
+   loss_curve len=30  final_loss=0.00202363"
+,mlp(feature_1_nicholai_extended),64,,0.001,100,16384,0,0.0001,504,1,standard,0,0.0003,10,5,5,50,20260430,"portfolio return : +3.140%, excess return    : -0.988% ",">> === SELECTED HYPERPARAMETERS (highest mean CV rank IC; tie-break: lower std) ===
+    hidden_layer_sizes=(64)  alpha=0.0003  learning_rate_init=0.001  max_iter=100
+    mean_CV_rank_IC=0.0126  std_across_folds=0.0311  n_folds=8
+    per_fold_rank_IC=[0.0184, 0.0257, 0.0068, -0.0145, -0.0328, 0.0809, 0.0052, 0.0110]
+>> Using best sweep model (tuning already used full train window)
+>> Final MLP: hidden=(64)  alpha=0.0003  lr=0.001  max_iter=100  n_iter_=60
+   loss_curve len=60  final_loss=0.0044284
+as of 2026-04-30, scoring 499 stocks
+Wrote 50 names to submissions/mlp_extended.csv"

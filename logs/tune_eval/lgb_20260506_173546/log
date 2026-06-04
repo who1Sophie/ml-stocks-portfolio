@@ -1,0 +1,5 @@
+   validation rank IC: -0.0281
+>> Predicting portfolio
+   as of 2026-04-08, scoring 498 stocks
+>> Wrote 50 names to /Users/zhaowanning/Desktop/ml-competition-sp26/submissions/lgb_roll/submission_lgb_asof_20260408_win17.csv
+   weight summary: min=0.0008 max=0.0392 sum=1.0000

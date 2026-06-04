@@ -1,0 +1,9 @@
+>> Retraining best sweep trial for submission (same train/val)
+Training until validation scores don't improve for 5 rounds
+Early stopping, best iteration is:
+[17]	valid_0's l2: 0.00389661
+   validation mean IC: 0.1090  (daily IC std: 0.0897, days=10)
+>> Predicting portfolio
+   as of 2026-04-30, scoring 499 stocks
+>> Wrote 50 names to /tmp/sub_sweep.csv
+   weight summary: min=0.0008 max=0.0392 sum=1.0000

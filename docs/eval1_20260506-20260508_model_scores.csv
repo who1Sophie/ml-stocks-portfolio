@@ -1,0 +1,14 @@
+model_label,submission_file,window_start,window_end,trading_days,portfolio_return_pct,benchmark_return_pct,excess_return_pct
+submission1,submissions/submission1.csv,2026-05-06,2026-05-08,3,5.450,4.128,1.322
+xgboost_nicholai,submissions/xgboost_nicholai.csv,2026-05-06,2026-05-08,3,3.501,4.128,-0.626
+mlp_nicholai_tuned,submissions/mlp_nicholai_tuned.csv,2026-05-06,2026-05-08,3,5.450,4.128,1.322
+emsemble_nicholai,submission_ensemble_uniform.csv,,,,,,+1.603%
+,submission_ensemble_uniform_treesonly.csv,,,,,,+1.576%
+,score_submission.py submission_m3_mse.csv,,,,,,+2.322%
+ensemble_nic3d_simplex_mse,submissions/ensemble_3d_xgb_simplex.csv,2026-05-06,2026-05-08,3,5.873,4.128,1.745
+"ensemble_uniform_locked_nic3d_xgb_tuned, uniform, no mlp, nicholai_extended",submissions/ensemble_nic3d_extended_no_mlp.csv,,,,5.563,,1.435
+"ensemble_uniform_locked_nic3d_xgb_tuned, mse, no mlp, nicholai_extended",submissions/ensemble_nic3d_extended_no_mlp.csv,,,,,,+2.478%(100%rf)
+"all models, uniform",,,,,,,+1.014%
+"all models, ic ",,,,,,,+0.880%
+ensemble_xgb_lgb_rf_lin_nichext_uniform_rank_pct_roll_hparams,submissions/ensemble_uniform_xgb_lgb_rf_lin_nicholai_extended_roll_hparams.csv,2026-05-06,2026-05-08,3,6.013,4.128,1.885
+"ensemble_extended_uniform_mlp_locked (xgb+lgb+rf+mlp+lin, Method-1 uniform z-score)",submissions/emsemble_extended_mlp.csv,2026-05-06,2026-05-08,3,5.226,4.128,1.098

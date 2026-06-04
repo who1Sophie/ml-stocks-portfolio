@@ -122,10 +122,15 @@ def main():
         print(f">> Full download from {start} to {args.end}")
 
     print(">> Fetching CSI500 index benchmark...")
-    idx = fetch_index_hist(start, args.end)
+    idx_new = fetch_index_hist(start, args.end)
     if (DATA_DIR / "index.parquet").exists() and args.update:
         idx_old = pd.read_parquet(DATA_DIR / "index.parquet")
-        idx = pd.concat([idx_old, idx]).drop_duplicates(subset=["date"]).sort_values("date")
+        if idx_new.empty:
+            idx = idx_old
+        else:
+            idx = pd.concat([idx_old, idx_new]).drop_duplicates(subset=["date"]).sort_values("date")
+    else:
+        idx = idx_new
     idx.to_parquet(DATA_DIR / "index.parquet", index=False)
     print(f"   {len(idx)} index rows.")
 
@@ -150,6 +155,16 @@ def main():
 
     if not frames:
         print(">> ERROR: no stocks downloaded successfully. Nothing to save.")
+        if args.update and existing is not None:
+            print(
+                "   Hint: incremental window may contain **no trading sessions** (weekends / "
+                "CN holidays such as Labour Day early May). APIs return empty bars — not a full failure."
+            )
+            print(
+                f"   Your data/prices.parquet is unchanged (last date was {existing['date'].max()}). "
+                "Re-run with --end set to the first day **after** the holiday once the market opens "
+                "(see README / MEMORY.md calendar)."
+            )
         return
 
     new_prices = pd.concat(frames, ignore_index=True)

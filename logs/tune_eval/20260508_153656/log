@@ -1,0 +1,5 @@
+   validation rank IC: -0.0202
+>> Predicting portfolio
+   as of 2026-04-01, scoring 498 stocks
+>> Wrote 50 names to submissions/xgb_roll_nicholai_20260430hps/submission_xgb_asof_20260401_win17.csv
+   weight summary: min=0.0008 max=0.0392 sum=1.0000

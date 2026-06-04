@@ -1,0 +1,19 @@
+---
+description: CSI500 competition project context and MEMORY.md conventions
+alwaysApply: true
+---
+
+# Project memory and docs
+
+**Source of truth:** Read and follow **`MEMORY.md`** at the repo root (competition rules, pipeline, pitfalls, grading). **`README.md`** has full official rules and data layout.
+
+## When creating documentation under `docs/`
+
+- **Experiment write-ups:** filename **`YYYY-MM-DD_HHmmss_<kebab-slug>.md`** (24h time, **six** digits, e.g. `2026-04-23_153045_baseline-refresh.md`). Underscores separate date, time, and slug; hyphens only inside the date and slug.
+- **Do not** use date-only names, 4-digit times only, or compact `20260423` prefixes.
+- **Run log:** append rows to **`docs/experiment-runs.csv`** (columns = knobs; last column `results`; quote cells that contain commas).
+
+## Quick constraints (details in MEMORY / README)
+
+- Submissions: long-only, ≥30 names, max 10% per name, weights sum 1.0±1e-4, universe from `data/constituents.csv`.
+- Validate before upload: `python validate_submission.py <file>`.

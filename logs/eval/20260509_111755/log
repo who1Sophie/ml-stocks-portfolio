@@ -1,0 +1,5 @@
+   validation rank IC: 0.0286
+>> Predicting portfolio
+   as of 2026-04-30, scoring 345 stocks
+>> Wrote 30 names to submissions/xgboost_nicholai_3day.csv
+   weight summary: min=0.0022 max=0.0645 sum=1.0000

@@ -1,0 +1,5 @@
+   validation rank IC: 0.0665
+>> Predicting portfolio
+   as of 2026-04-30, scoring 499 stocks
+>> Wrote 30 names to submissions/xgb_ext_top30.csv
+   weight summary: min=0.0022 max=0.0645 sum=1.0000
